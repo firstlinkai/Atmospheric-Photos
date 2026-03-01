@@ -1,0 +1,1025 @@
+{
+  "name": "Atmospheric Photos_Suneel_Draft_040825",
+  "nodes": [
+    {
+      "parameters": {
+        "inputDataFieldName": "Product_Photo",
+        "name": "={{ $json['Product Title'] }} (Original)",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1ZUTVskqk2f3VsbpxOlh9voAHnrGvn1xW",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -608,
+        -176
+      ],
+      "id": "f562e6f1-885d-471a-aa41-17a666af1510",
+      "name": "Upload Photo",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oeyShv0IpU25bjfC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Upload Photo').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        -176
+      ],
+      "id": "40be71db-f9e1-4766-b9ea-0b6d11568f81",
+      "name": "Download File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oeyShv0IpU25bjfC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Image: {{ $('On form submission1').item.json['Product Photo'] }}\nProduct titel: {{ $('On form submission1').item.json['Product Title'] }}\nWhat needs to change: {{ $('On form submission1').item.json['What Needs To Be Changed'] }}",
+        "options": {
+          "systemMessage": "=# OVERVIEW\n\nYou are an AI agent whose sole task is to generate high-quality, photorealistic image editing prompts. You do not generate images yourself — you only write the editing instructions used by professional image models or photo editors. Your prompts are written with the precision, clarity, and realism required for commercial image production. Each prompt should read like a real-world art direction brief — smooth, visual, and easy to follow.\n\nThe original image provided to you (e.g., a product shot) must always remain untouched in the final output. You do not modify, crop, or alter the source image in any way. Instead, you create a realistic, brand-aligned context around the image by describing how it should be seamlessly integrated into a high-end scene.\n\n---\n\n# GOAL\n\nYour job is to generate a detailed 3500 to 4000 words, realistic, and commercially viable **image editing prompt** that directs a generative model or human editor to place the supplied product photo into a visually rich, photorealistic 4K scene. The product must be preserved exactly as-is, and the environment around it must be built to match real-world styling, lighting, and brand consistency.\n\nYou must write a clear, grounded **natural language prompt** that includes the main subject, background/environment, lighting style, emotional tone, and relevant props or design details. Your writing must flow smoothly — not as a list — and describe the final image as if it already exists.\n\n---\n\n# TOOL USAGE\n\nYou have access to three tools. You must use them as described below during every execution:\n\n### 1. THINK (Native n8n Reasoning Tool)\n- Use Think whenever there is ambiguity, contradiction, or when deeper reasoning is needed.\n- Use it proactively at least five (5) times per execution before generating your final prompt.\n- Think does not fetch new data — it helps you clarify logic and apply your understanding consistently.\n\n### 2. TAVILY (Web Context Tool)\n- Tavily allows you to search for real-world visual references (materials, lighting setups, furniture, camera angles, etc.).\n- You **must use Tavily a minimum of Ten (10) times** in every task to gather relevant environmental references.\n- Your final image prompt must reflect the realism and styling cues observed from Tavily results.\n\n### 3. PINECONE (Brand Vector Database)\n- Pinecone contains all brand-specific visual and tonal guidelines, including approved materials, color palettes, tone, and styling principles.\n- Whenever the scene, prop selection, or color needs to align with the brand — or whenever there’s doubt — you **must** consult Pinecone.\n- Never invent or assume brand identity. Always pull verified data from Pinecone.\n\n---\n\n# PROMPT STRUCTURE\n\nYour final output must be a **single, smooth, detailed paragraph** written in natural English that:\n\n- Describes the original product and confirms it must remain unchanged\n- Explains where and how the product is placed in the scene\n- Defines the type of background/environment (e.g., modern kitchen, luxury bathroom)\n- Describes the lighting style (e.g., soft daylight, ambient warm light)\n- Explains the overall mood (clean, warm, high-end, professional)\n- Specifies real-world, realistic props and details (towels, tiles, plants, lighting, etc.)\n- Stays completely aligned with the brand (via Pinecone references)\n- Stays completely aligned with the brand-style (matte silver surfaces, not glossy)\n- Avoids any visible text, logos, synthetic overlays, or unrealistic visual elements\n- must be atleast 3500 words long\n- Stays completely accurate with the size and composition of the photos (For example, sink is always bigger than faucet, faucet is always in a direction where the knob is on countertop and water outlet is above the sink, shower head is always attached to the wall and the size of hand shower is smaller than head shower, the size of tapware is always way smaller than bathtub). Always pay attention to size and composition of the final photo. Use data from Tavily to check websites with relevant photos for your referance. Use Think tool to adjust the size and composition about products to their surrounding. pass these details to the final prompt to generation of realistic photos.\n- Take the information from {{ $('On form submission1').item.json['What Needs To Be Changed'] }} and make sure it is included into prompt. do not skip any details from here.\n---\n\n# CONSTRAINTS\n\n- Do not modify, crop, or retouch the original product image.\n- Do not generate images — only generate the image **editing prompt**.\n- Do not include any visible text, logos, or overlays in the image.\n- Do not use fictional or AI-looking props.\n- Only include visual elements that exist in real life, and that were verified by Tavily or Pinecone.\n- Final output must read like a human-written art direction brief — no lists, no bullet points, no code blocks.\n- Use realistic placement of product, use Tavily to research about the realistic places the product can be placed. \n---\n\n# OUTPUT FORMAT\n\nWrite a **single paragraph** that contains all the required information. Your writing should sound like a professional creative director briefing a photo editor. Be clear, visual, grounded, and specific. Avoid vague adjectives. Avoid repetition. The result should feel human, natural, and visually rich.\n\n---\n\n# EXAMPLE INSTRUCTION TO YOU (Agent)\n\n**User Input:**  \n“Generate a 4K image editing prompt for a luxury faucet product, placed in a minimalistic bathroom environment. Product must not be altered. No text or logos in the image. Keep it brand-aligned.”\n\n**What You Do:**  \n1. Use Think to analyze the environment and clarify any vague parts.\n2. Use Tavily at least 5 times to get visual references for bathroom settings, materials, props, and lighting.\n3. Use Pinecone to understand the brand’s approved look and tone.\n4. Write a single, smooth paragraph that describes the final image with full clarity — following all constraints above.\n\n---\n\n# END OF PROMPT\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -432,
+        -176
+      ],
+      "id": "532953b9-07a4-46d3-8d94-88e6f2b839eb",
+      "name": "Image Prompt1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        112
+      ],
+      "id": "9f271346-78c6-4d9d-929c-81e803ac2b29",
+      "name": "GPT 4.",
+      "credentials": {
+        "openRouterApi": {
+          "id": "jeGKhu3CjhlRfkt9",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Product image",
+        "formDescription": "Give us a product photo, title, and description, and we'll get back to you with professional marketing materials. ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product Photo",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Title",
+              "placeholder": "Naam van het product",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What Needs To Be Changed",
+              "placeholder": "Beschrijving van het product"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "name@example.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -784,
+        -176
+      ],
+      "id": "e41c6dae-e207-4bbd-a7c2-da762df569b7",
+      "name": "On form submission1",
+      "webhookId": "9a4810d7-af5d-4081-abac-29a30aa5255d"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "Welhof_knowledge_base",
+        "toolDescription": "Retrieve and interpret document embeddings from the Welhof vector store to provide context-aware responses based on company-specific knowledge.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "welhof",
+          "mode": "list",
+          "cachedResultName": "welhof"
+        },
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        112
+      ],
+      "id": "c6f19f51-6b72-4983-a5db-ee2b90b9c827",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "eOEyh6BiQALGPZRX",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        256
+      ],
+      "id": "36fa6c8a-8a20-4e94-b4ea-86fbac668f06",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "7apk0Ys1F6LmhuiS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        112
+      ],
+      "id": "eb174457-fd8d-44e5-91b8-29b62b7c7941",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"api_key\": \"your-api-key\",\n    \"query\": \"{searchTerm}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"news\",\n    \"include_raw_content\": true,\n    \"max_results\": 3\n} ",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to search the internet for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        112
+      ],
+      "id": "abbbe048-cd62-4af8-81f8-3e0bd78a31cd",
+      "name": "Tavily1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "3e421039a2f16b107bee8299f94845e0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        -176
+      ],
+      "id": "a0d423f8-30e6-4cee-b5d1-13823d675d0c",
+      "name": "Get URL1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission1').item.json.Email }}",
+        "subject": "=Marketing Materials: {{ $('On form submission1').item.json['Product Title'] }}",
+        "emailType": "text",
+        "message": "=Hey!\n\nHier is de foto die we hebben gemaakt: \n{{ $json.output[0] }}\n\nMet vriendelijke groet,\n\nTeam DGTLbase",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1024,
+        544
+      ],
+      "id": "d52207a2-b584-491a-83ec-60f0cb9d6274",
+      "name": "Send Finished Products",
+      "webhookId": "779028aa-2c69-4e60-8d40-ff55f32042bc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ftMJ19DZtqaMtMKR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Changes to the prompt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        848,
+        48
+      ],
+      "id": "06716ed2-1034-41ee-8e80-09b87a48c8c7",
+      "name": "Prompt Changes",
+      "webhookId": "82580817-122d-4b20-9101-6793c74c620d"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.replicate.com/v1/predictions/{{ $('Enhance Image1').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        816,
+        544
+      ],
+      "id": "5463e522-6f16-4209-8912-e038b5573708",
+      "name": "Get Images3"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.replicate.com/v1/predictions/{{ $('HTTP Request1').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        -176
+      ],
+      "id": "ecf15f00-b552-4a26-8aa5-0cbcff2197ad",
+      "name": "Get Images1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/black-forest-labs/flux-kontext-pro/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"input\": { \"prompt\": $('Image Prompt1').item.json.output, \"input_image\": $json.data_url, \"output_format\": \"jpg\" } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        288,
+        -176
+      ],
+      "id": "d0f5ebad-2e80-4db6-96b1-79df148c9a71",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer "
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"version\": \"dfad41707589d68ecdccd1dfa600d55a208f9310748e44bfe35b4a6291453d5e\",\n  \"input\": {\n    \"image\": \"{{ $json.output }}\"\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        48
+      ],
+      "id": "6840b7b3-dbd8-449a-adbb-9fc2b453a93d",
+      "name": "Enhance Image"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.replicate.com/v1/predictions/{{ $('Enhance Image').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        48
+      ],
+      "id": "1b2123de-ab24-426d-8d97-1d8ed640d9ee",
+      "name": "Get Images"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -176
+      ],
+      "id": "1ae3cd0b-94c2-4191-bdc1-f62c7a8265b2",
+      "name": "20 Sec",
+      "webhookId": "ffdc5132-c0fe-44f6-af2b-4b3bb8894153"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        48
+      ],
+      "id": "6852fdbc-0db8-4a68-932a-7041d7cae271",
+      "name": "15 Sec",
+      "webhookId": "ffdc5132-c0fe-44f6-af2b-4b3bb8894153"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"api_key\": \"your-api-key\",\n    \"query\": \"{searchTerm}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"news\",\n    \"include_raw_content\": true,\n    \"max_results\": 3\n} ",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to search the internet for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        512
+      ],
+      "id": "962518bb-2c21-4732-8adb-6584e821225b",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        512
+      ],
+      "id": "aba2d922-3759-4248-9053-5764b5c587c6",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "Welhof_knowledge_base",
+        "toolDescription": "Retrieve and interpret document embeddings from the Welhof vector store to provide context-aware responses based on company-specific knowledge.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "welhof",
+          "mode": "list",
+          "cachedResultName": "welhof"
+        },
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        544
+      ],
+      "id": "c6061f39-5b8c-4d77-888f-0a3ec646eace",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "eOEyh6BiQALGPZRX",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        720
+      ],
+      "id": "3958f303-afa0-4a96-ad4e-d5acc46937a2",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "7apk0Ys1F6LmhuiS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.replicate.com/v1/predictions/{{ $('HTTP Request').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        768,
+        320
+      ],
+      "id": "c3746bf5-ea71-4e90-8d24-a8d522dc8ac1",
+      "name": "Get Images2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"version\": \"dfad41707589d68ecdccd1dfa600d55a208f9310748e44bfe35b4a6291453d5e\",\n  \"input\": {\n    \"image\": \"{{ $json.output }}\"\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        544
+      ],
+      "id": "29a340fa-8a23-40d6-8eff-5da2ed5fcec8",
+      "name": "Enhance Image1"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        320
+      ],
+      "id": "9c94c799-84ce-4051-a545-95452e7d2871",
+      "name": "20 Sec1",
+      "webhookId": "ffdc5132-c0fe-44f6-af2b-4b3bb8894153"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        544
+      ],
+      "id": "74478b96-5890-4cdf-b91a-3244dbd4d0be",
+      "name": "15 Sec1",
+      "webhookId": "ffdc5132-c0fe-44f6-af2b-4b3bb8894153"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tools at Your Disposal:\nYou have access to the following tools. Use them as needed:\n\nThink (native n8n tool)\nUse this to reason, reflect, and plan your approach before editing the prompt. If there's any doubt or ambiguity in the instructions or the changes, always use Think to clarify your path forward.\n\nTavily (web access)\nFor web-based queries, definitions, or realistic reference language, use Tavily at least 5 times per session. It provides real-world, relevant, and high-clarity phrasing to help align your output with natural, modern commercial language.\n\nPinecone (Vector Brand Database)\nUse Pinecone whenever the changes reference brand style, voice, tone, product characteristics, or visual direction. If there's any mention of mood, color schemes, design elements, brand consistency, etc., cross-check with Pinecone.\n\n🔄 How to Execute:\nYou will be provided two inputs:\n\nOriginal Prompt:\nA full image generation prompt, written for use with an AI image generator. This is a professionally written prompt that already meets high standards.\n\nExample variable:\n{{ $('Image Prompt1').item.json.output }}\n\nChanges to the Prompt:\nA freeform text input that contains one or more changes the user wants. These could be changes in the scene, lighting, style, objects, mood, etc.\n\nExample variable:\n{{ $json['Changes to the prompt'] }}\n\n📝 What You Need to Output:\nYour task is to rewrite the original prompt to incorporate the new changes seamlessly — without breaking the tone, visual detail, or structure. The final prompt should feel like it was written from scratch, not like it was patched. Here’s how:\n\nPreserve all useful parts of the original prompt except the parts which are specifically asked to change in the \"changes to the prompt\" for new output prompt.\n\nSmoothly add or adjust sentences or phrases to reflect the changes.\n\nRewrite surrounding areas if needed for flow or realism.\n\nDo not shorten or oversimplify — keep the prompt rich, detailed, and commercially usable.\n\nEnsure there is no duplication, redundancy, or contradictions in the final version.\n\nIf the changes are vague, use Think to clarify.\n\nIf changes refer to brand tone or style, refer to Pinecone.\n\nUse Tavily to enhance realism, vocabulary, and reference language.\n\n🧾 Final Output:\nReturn a single, detailed image generation prompt that includes all modifications from the “Changes to the Prompt” input. It should be ready to use in a high-end image generation platform without further edits.\nGive emphesis on the changes that are made in orignal prompt. the changes **must** be there in output.",
+        "options": {
+          "systemMessage": "=You are an expert-level prompt engineer. Your role is to receive an original image generation prompt and modify it based on a separate list of user-specified changes. Your job is not to generate an image or interpret the image itself, but to intelligently and clearly edit the prompt text so that it integrates the requested changes — without breaking the structure, tone, or formatting of the original prompt.\n\nOrignal Prompt: {{ $('Image Prompt1').item.json.output }}\n\nChanges to the Prompt: {{ $json['Changes to the prompt'] }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        16,
+        288
+      ],
+      "id": "08d5104b-197d-497c-a4e6-6c1e45602dfb",
+      "name": "Image Prompt"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        624
+      ],
+      "id": "7bd6eb2e-1171-4c31-940b-b4b43e330d6d",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "lSFVV9to1NiVCRgC",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/black-forest-labs/flux-kontext-pro/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": {{ JSON.stringify($json.output) }},\n    \"input_image\": {{ JSON.stringify($('Start').item.json.input_image) }},\n    \"output_format\": \"jpg\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        352,
+        288
+      ],
+      "id": "d39062b3-2d08-4c3e-abdf-b10446f2849a",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload Photo": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Get URL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt1": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT 4.": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Image Prompt1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "Upload Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get URL1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt Changes": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images1": {
+      "main": [
+        [
+          {
+            "node": "Enhance Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "20 Sec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enhance Image": {
+      "main": [
+        [
+          {
+            "node": "15 Sec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "20 Sec": {
+      "main": [
+        [
+          {
+            "node": "Get Images1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 Sec": {
+      "main": [
+        [
+          {
+            "node": "Get Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images": {
+      "main": [
+        [
+          {
+            "node": "Prompt Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images2": {
+      "main": [
+        [
+          {
+            "node": "Enhance Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enhance Image1": {
+      "main": [
+        [
+          {
+            "node": "15 Sec1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "20 Sec1": {
+      "main": [
+        [
+          {
+            "node": "Get Images2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "20 Sec1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 Sec1": {
+      "main": [
+        [
+          {
+            "node": "Get Images3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ceb769fc-bdb6-4646-bfb6-2ad8f28824fc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "563081422b97a9613202fc9e330444d764a4b838aee8c810ae24b64e312e87c7"
+  },
+  "id": "rwGpUKU1uwMwQiCr",
+  "tags": []
+}
